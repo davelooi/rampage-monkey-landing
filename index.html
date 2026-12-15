@@ -1,0 +1,391 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rampage Monkey · BTD6 Contested Territory bot for Discord</title>
+  <meta name="description" content="Rampage Monkey keeps your Bloons TD 6 Contested Territory team in sync: tile reservations and captures, banner timers, and ticket usage, all in Discord.">
+  <meta name="theme-color" content="#111318">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@600;700&display=swap">
+  <link rel="stylesheet" href="style.css">
+  <script>
+    try {
+      const theme = localStorage.getItem("theme");
+      if (theme === "light" || theme === "dark") document.documentElement.dataset.theme = theme;
+    } catch {}
+  </script>
+  <script src="site.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="nav">
+    <div class="wrap nav-inner">
+      <a class="brand" href="#top" aria-label="Rampage Monkey home">
+        <span class="hex" aria-hidden="true">RM</span>
+        <span>Rampage Monkey</span>
+      </a>
+      <nav class="nav-links" aria-label="Main">
+        <a href="#how">How it works</a>
+        <a href="#setup">Setup</a>
+        <a href="#commands">Commands</a>
+        <button class="icon-button" type="button" data-theme-toggle aria-label="Switch to light theme" hidden>
+          <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>
+        </button>
+        <a class="button button-primary" href="https://discord.com/oauth2/authorize?client_id=1578237393197342781&amp;scope=bot+applications.commands&amp;permissions=85056" data-invite>Add to Discord</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero" id="top">
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow">BTD6 · Contested Territory bot</p>
+          <h1>Banner timers and ticket usage for your CT team, in Discord.</h1>
+          <p class="lead">Rampage Monkey watches your team's Contested Territory tile posts so nobody has to keep track by hand. Post a tile ID to reserve it, react to capture it, and the bot does the rest.</p>
+
+          <ul class="features">
+            <li class="card feature">
+              <h2><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4"/><path d="M5 4h12l-2.5 4L17 12H5"/></svg>Banner expiry</h2>
+              <p>Tracks when each banner your team holds runs out, most urgent first. Optionally keeps a live list at the bottom of a channel.</p>
+            </li>
+            <li class="card feature">
+              <h2><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18v3a2 2 0 0 0 0 4v3H3v-3a2 2 0 0 0 0-4z"/><path d="M9 7v10"/></svg>Ticket usage</h2>
+              <p>One capture is one ticket. See who used what by player and day, the team pool left, and your own tickets left today.</p>
+            </li>
+            <li class="card feature">
+              <h2><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7l5 5-5 5"/><path d="M12 18h8"/></svg>Tile claims</h2>
+              <p>Gives claims their own channel. Post a tile ID to reserve it, then react ✅ or 👍 on your own post to capture (24-hour hold), or ❌ to cancel.</p>
+            </li>
+            <li class="card feature">
+              <h2><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5L2.5 20h19z"/><path d="M12 10v4M12 17v.01"/></svg>Conflict warnings</h2>
+              <p>Marks a post with ⚠️ when it reserves a tile a teammate already reserved. Banner conflicts are also posted to your bot spam channel.</p>
+            </li>
+          </ul>
+
+          <div class="actions">
+            <a class="button button-primary button-lg" href="https://discord.com/oauth2/authorize?client_id=1578237393197342781&amp;scope=bot+applications.commands&amp;permissions=85056" data-invite>Add to Discord</a>
+            <a class="button button-ghost button-lg" href="#setup">Setup guide</a>
+          </div>
+        </div>
+
+        <figure class="discord" aria-label="Example: Rampage Monkey replies in a banner tracker channel">
+          <div class="discord-head">
+            <span># banner-tracker</span>
+            <span class="discord-tag">Example</span>
+          </div>
+
+          <div class="msg">
+            <span class="hex avatar" aria-hidden="true">RM</span>
+            <div class="msg-body">
+              <p class="msg-used"><span class="mention">@Kai</span> used <b>/rm_list</b></p>
+              <p class="msg-author">Rampage Monkey <span class="app-badge">APP</span> <span class="msg-time">Today at 7:02 PM</span></p>
+              <div class="embed embed-red">
+                <p class="embed-title">Banners · 4/5 held</p>
+                <ul class="embed-lines">
+                  <li>🔴 <code>CJA 00:00</code> 👹 🚩 3 hours ago</li>
+                  <li>🟠 <code>DGB 00:42</code> 💰 🚩 7:44 PM · 📌 <span class="mention">@Kai</span></li>
+                  <li>🟡 <code>FHC 02:15</code> ⏱️ 🚩 9:17 PM · ⚠️ <span class="mention">@Mia</span>, <span class="mention">@Leo</span></li>
+                  <li>🟢 <code>MRB 18:30</code> 📉 🚩 1:32 PM</li>
+                  <li>🟢 <code>EHA 21:05</code> 👹 🚩 4:07 PM</li>
+                </ul>
+                <p class="embed-key">👹 Boss · ⏱️ Race · 💰 Least Cash · 📉 Least Tiers</p>
+                <p class="embed-footer">🔴 expired · 🟠 under 1h · 🟡 under 3h · 🟢 held · 📌 reserved · ⚠️ contested</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="msg">
+            <span class="hex avatar" aria-hidden="true">RM</span>
+            <div class="msg-body">
+              <p class="msg-used"><span class="mention">@Mia</span> used <b>/rm_team_tickets_usage</b></p>
+              <p class="msg-author">Rampage Monkey <span class="app-badge">APP</span> <span class="msg-time">Today at 7:03 PM</span></p>
+              <div class="embed embed-green">
+                <p class="embed-title">CT Team Ticket Usage</p>
+<pre class="embed-table">Player         T  D1 D2 D3 D4 D5 D6 D7
+Kai            9   4  5  .  .  .  .  .
+Mia            7   4  3  .  .  .  .  .
+Leo            5   3  2  .  .  .  .  .
+--------------------------------------
+Daily total   21  11 10  .  .  .  .  .
+Personal      20  11  9  .  .  .  .  .
+Team           1   0  1  .  .  .  .  .
+Team left          0 29  .  .  .  .  .
+Unused            49 51 60 60 60 60 60</pre>
+                <p class="embed-footer">1 capture = 1 ticket · 4 personal tickets per player per day, plus up to 6 team tickets. Unused personal tickets go into the team pool (max 30) for later days. Unused and Team left assume a full team of 15. Days start at the daily reset.</p>
+              </div>
+            </div>
+          </div>
+          <figcaption class="discord-caption"><b>Team left:</b> team tickets left in the pool at the end of each day. <b>Unused:</b> personal tickets nobody used that day, out of 60 for a full team of 15.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="section" id="how" aria-labelledby="how-title">
+      <div class="wrap">
+        <h2 class="section-title" id="how-title">How it works</h2>
+        <p class="section-lead">Everything starts in your team's tile claim channel. The bot only counts posts and reactions that follow these rules, and it ignores the rest without saying anything.</p>
+        <ol class="card how-steps">
+          <li>An admin runs <code>/rm_install</code> in the channel where your team posts tile claims.</li>
+          <li>To reserve a tile, post its 3-letter code by itself, for example <code>ABC</code>. A message with anything else in it is ignored.</li>
+          <li>Captured it? React ✅ or 👍 on <strong>your own</strong> post. The tile is held for 24 hours. Other people's reactions don't count.</li>
+          <li>Changed your mind? React ❌ on your own post to cancel your reservation.</li>
+          <li>If a teammate already reserved that tile, your post gets ⚠️. For banners, the bot spam channel is told too.</li>
+          <li>A banner reservation expires after 36 hours, and the bot pings you in the bot spam channel. Still want it? Post the code again.</li>
+          <li>The sticky banner board shows every banner and its time left. Use <code>/rm_tile_update</code> to fix a wrong time.</li>
+          <li>Each capture is one ticket. See <code>/rm_team_tickets_usage</code> and <code>/rm_my_tickets_usage</code>.</li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="section section-alt" id="setup" aria-labelledby="setup-title">
+      <div class="wrap">
+        <h2 class="section-title" id="setup-title">Setup</h2>
+        <p class="section-lead">The options you pick in <code>/rm_install</code> decide where the bot reads and posts, so plan your channels before you run it.</p>
+
+        <ol class="steps">
+          <li class="card step">
+            <span class="step-num" aria-hidden="true">01</span>
+            <div>
+              <h3>Invite the bot</h3>
+              <p>Use <a href="https://discord.com/oauth2/authorize?client_id=1578237393197342781&amp;scope=bot+applications.commands&amp;permissions=85056" data-invite>Add to Discord</a> and pick your team's server. You need Manage Server there. The bot asks for: View Channels, Send Messages, Embed Links, Add Reactions, and Read Message History. When it joins, it posts a short welcome with the steps above.</p>
+            </div>
+          </li>
+
+          <li class="card step">
+            <span class="step-num" aria-hidden="true">02</span>
+            <div>
+              <h3>Create your channels</h3>
+              <p>Make the channels you want the bot to use. A typical layout:</p>
+              <ul class="chips">
+                <li><code># tile-claims</code></li>
+                <li><code># bot-spam</code></li>
+                <li><code class="chip-optional"># banners</code> <span class="muted">sticky banner board, recommended</span></li>
+              </ul>
+              <p class="note">One channel can handle tile claims and notifications. The sticky board needs a channel of its own: it can't be the tile claim channel. Several teams can share a server: each gets its own channels.</p>
+              <p class="note">The bot needs these permissions in each channel. <code>/rm_status</code> shows any that are missing.</p>
+              <div class="table-wrap">
+                <table class="table-compact">
+                  <thead>
+                    <tr><th scope="col">Channel</th><th scope="col">The bot needs</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">Tile claim</th><td>View Channel, Add Reactions, Read Message History</td></tr>
+                    <tr><th scope="row">Bot spam</th><td>View Channel, Send Messages, Embed Links</td></tr>
+                    <tr><th scope="row">Sticky banners</th><td>View Channel, Send Messages, Embed Links, Read Message History</td></tr>
+                    <tr><th scope="row">Banner tracker</th><td>View Channel</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </li>
+
+          <li class="card step">
+            <span class="step-num" aria-hidden="true">03</span>
+            <div class="step-wide">
+              <h3>Run <code>/rm_install</code> in your tile claim channel</h3>
+              <p><strong>With no options</strong>, the channel you run it in does every job: players post tile IDs there, notifications go there, and team commands work there. There's no sticky board until you add one.</p>
+              <p>Every option is optional. On a new team, anything you leave out uses the channel you run the command in. On an existing team, anything you leave out keeps its current channel. You need Manage Server, or Manage Channels on the tile claim channel and on each channel you pick.</p>
+              <pre class="code"><code>/rm_install tile_claim_channel:#tile-claims bot_spam_channel:#bot-spam sticky_banners:#banners</code></pre>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr><th scope="col">Option</th><th scope="col">Type</th><th scope="col">What it controls</th><th scope="col">If left out</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <th scope="row"><code>tile_claim_channel</code></th>
+                      <td>Channel</td>
+                      <td>Where players post tile IDs and react to capture or cancel. Also picks which team you're setting up.</td>
+                      <td>The team of the channel you're in; for a new team, this channel</td>
+                    </tr>
+                    <tr>
+                      <th scope="row"><code>bot_spam_channel</code></th>
+                      <td>Channel</td>
+                      <td>Where reservation, capture, cancel, and banner conflict notifications are posted. Also pings a player when their banner reservation expires, or when they react to it too late.</td>
+                      <td>New team: this channel. Existing team: unchanged</td>
+                    </tr>
+                    <tr>
+                      <th scope="row"><code>sticky_banners</code></th>
+                      <td>Channel</td>
+                      <td><strong>Recommended.</strong> Keeps a banner list at the bottom of this channel that updates itself, so nobody has to run <code>/rm_list</code>. It can't be the tile claim channel. Turn it off with <code>/rm_uninstall_sticky_banners</code>.</td>
+                      <td>No sticky board, or the current one stays</td>
+                    </tr>
+                    <tr>
+                      <th scope="row"><code>banner_tracker_channel</code></th>
+                      <td>Channel</td>
+                      <td><strong>Rarely needed.</strong> One more channel where team commands such as <code>/rm_list</code> work. Team commands already work in every team channel, and a <code>/rm_list</code> reply goes out of date, so most teams use the sticky board and leave this out.</td>
+                      <td>New team: this channel. Existing team: unchanged</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </li>
+
+          <li class="card step">
+            <span class="step-num" aria-hidden="true">04</span>
+            <div>
+              <h3>Check it's working</h3>
+              <p>Run <code>/rm_status</code> to see the CT event dates and the health of each channel, then post a tile ID in the tile claim channel. To move a job to another channel later, run <code>/rm_install</code> again with just that option.</p>
+              <p class="note">To move tile claims to another channel, run <code>/rm_uninstall</code>, then <code>/rm_install</code> in the new channel. That starts a new team: tickets and banner times don't carry over.</p>
+            </div>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="section" id="commands" aria-labelledby="commands-title">
+      <div class="wrap">
+        <div class="commands-head">
+          <div>
+            <h2 class="section-title" id="commands-title">Slash commands</h2>
+            <p class="section-lead">Type <code>/rm</code> in Discord to see them all. Team commands work in any of your team's channels.</p>
+          </div>
+          <label class="search" hidden data-search-box>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg>
+            <span class="visually-hidden">Search commands</span>
+            <input type="search" placeholder="Search commands" autocomplete="off" data-search>
+          </label>
+        </div>
+
+        <div class="filters" role="group" aria-label="Filter commands by category" hidden data-filters>
+          <button type="button" class="filter" data-filter="all" aria-pressed="true">All</button>
+          <button type="button" class="filter" data-filter="setup" aria-pressed="false">Setup</button>
+          <button type="button" class="filter" data-filter="banners" aria-pressed="false">Banners</button>
+          <button type="button" class="filter" data-filter="tickets" aria-pressed="false">Tickets</button>
+        </div>
+
+        <ul class="card command-list" data-commands>
+          <li class="command" data-category="setup">
+            <code class="command-name">/rm_install</code>
+            <div class="command-body">
+              <p>Set up or change your team's channels and the sticky banner board. With no options, the channel you run it in does every job.</p>
+              <ul class="options">
+                <li class="optional">tile_claim_channel <span class="visually-hidden">(optional)</span></li>
+                <li class="optional">bot_spam_channel <span class="visually-hidden">(optional)</span></li>
+                <li class="optional">sticky_banners <span class="visually-hidden">(optional)</span></li>
+                <li class="optional">banner_tracker_channel <span class="visually-hidden">(optional)</span></li>
+              </ul>
+              <p class="command-meta">Manage Server or Manage Channels · only you see the reply</p>
+            </div>
+            <span class="tag">Setup</span>
+          </li>
+          <li class="command" data-category="setup">
+            <code class="command-name">/rm_status</code>
+            <div class="command-body">
+              <p>For admins: the bot's build, the CT event dates, this team's channels and their health, and the admin commands. Works in any channel.</p>
+              <p class="command-meta">Manage Server or Manage Channels · hidden from other members · only you see the reply</p>
+            </div>
+            <span class="tag">Setup</span>
+          </li>
+          <li class="command" data-category="setup">
+            <code class="command-name">/rm_help</code>
+            <div class="command-body">
+              <p>A quick guide: how to claim a tile, what the reactions mean, and the handy commands.</p>
+              <p class="command-meta">Anyone · only you see the reply</p>
+            </div>
+            <span class="tag">Setup</span>
+          </li>
+          <li class="command" data-category="setup">
+            <code class="command-name">/rm_uninstall</code>
+            <div class="command-body">
+              <p>Stop recording tile posts for a team. Reservations and captures are kept; installing again resumes them.</p>
+              <ul class="options">
+                <li class="optional">channel <span class="visually-hidden">(optional)</span></li>
+              </ul>
+              <p class="command-meta">Manage Server or Manage Channels · only you see the reply</p>
+            </div>
+            <span class="tag">Setup</span>
+          </li>
+          <li class="command" data-category="setup">
+            <code class="command-name">/rm_uninstall_all</code>
+            <div class="command-body">
+              <p>Stop recording tile posts for every team in this server. Data is kept.</p>
+              <p class="command-meta">Manage Server · only you see the reply</p>
+            </div>
+            <span class="tag">Setup</span>
+          </li>
+          <li class="command" data-category="setup">
+            <code class="command-name">/rm_uninstall_sticky_banners</code>
+            <div class="command-body">
+              <p>Turn off the sticky banner board. Run it in the sticky banners channel.</p>
+              <p class="command-meta">Manage Server or Manage Channels · only you see the reply</p>
+            </div>
+            <span class="tag">Setup</span>
+          </li>
+          <li class="command" data-category="setup">
+            <code class="command-name">/rm_hello</code>
+            <div class="command-body">
+              <p>Get a greeting from Rampage Monkey. A quick way to check the bot is online.</p>
+              <ul class="options">
+                <li class="optional">message <span class="visually-hidden">(optional)</span></li>
+              </ul>
+              <p class="command-meta">Anyone · everyone sees the reply</p>
+            </div>
+            <span class="tag">Setup</span>
+          </li>
+          <li class="command" data-category="banners">
+            <code class="command-name">/rm_list</code>
+            <div class="command-body">
+              <p>List the team's banners, most urgent first: status, time left, game type, expiry, and who reserved each one.</p>
+              <p class="command-meta">Anyone · everyone sees the reply</p>
+            </div>
+            <span class="tag">Banners</span>
+          </li>
+          <li class="command" data-category="banners">
+            <code class="command-name">/rm_tile_update</code>
+            <div class="command-body">
+              <p>Correct a tile's expiry by setting the time it has left, from <code>00:00</code> (expired now) to <code>24:00</code>.</p>
+              <ul class="options">
+                <li>tile_to_update <span class="visually-hidden">(required)</span></li>
+                <li>time_update <span class="visually-hidden">(required)</span></li>
+              </ul>
+              <p class="command-meta">Anyone · everyone sees the reply</p>
+            </div>
+            <span class="tag">Banners</span>
+          </li>
+          <li class="command" data-category="tickets">
+            <code class="command-name">/rm_team_tickets_usage</code>
+            <div class="command-body">
+              <p>Show the team's ticket usage by player and event day, with team tickets left. 1 capture = 1 ticket. Unused and Team left assume a full team of 15.</p>
+              <p class="command-meta">Anyone · everyone sees the reply</p>
+            </div>
+            <span class="tag">Tickets</span>
+          </li>
+          <li class="command" data-category="tickets">
+            <code class="command-name">/rm_my_tickets_usage</code>
+            <div class="command-body">
+              <p>Show your tiles and tickets by day, and your tickets left today. Pick a <code>player</code> to see a teammate's instead.</p>
+              <ul class="options">
+                <li class="optional">player <span class="visually-hidden">(optional)</span></li>
+              </ul>
+              <p class="command-meta">Anyone · only you see the reply</p>
+            </div>
+            <span class="tag">Tickets</span>
+          </li>
+        </ul>
+        <p class="empty" hidden data-empty>No commands match your search.</p>
+        <p class="legend">Dashed options are optional; the rest are required.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer-inner">
+      <div>
+        <p class="footer-title">Ready for the next territory?</p>
+        <p class="muted">Fan-made bot, not affiliated with Ninja Kiwi.</p>
+      </div>
+      <div class="actions">
+        <a class="button button-primary button-lg" href="https://discord.com/oauth2/authorize?client_id=1578237393197342781&amp;scope=bot+applications.commands&amp;permissions=85056" data-invite>Add to Discord</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
